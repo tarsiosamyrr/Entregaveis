@@ -1,0 +1,99 @@
+### =====================================================================
+### Testes da Semana 7 — VS Code + extensão "REST Client"
+### (as variáveis {{login.response...}} reaproveitam o token do login)
+### Antes: defina ADMIN_EMAIL e ADMIN_PASSWORD no .env e ajuste abaixo.
+### =====================================================================
+@baseUrl = http://localhost:8080
+@adminEmail = admin@lojavirtual.com
+@adminSenha = troque_esta_senha_Admin123
+
+### 1) REGISTER — 201 (a resposta NÃO tem senha)
+POST {{baseUrl}}/register
+Content-Type: application/json
+
+{ "nome": "Ana Silva", "email": "ana@email.com", "senha": "SenhaForte123", "idade": 25 }
+
+### 2) REGISTER — 409 e-mail duplicado
+POST {{baseUrl}}/register
+Content-Type: application/json
+
+{ "nome": "Ana Clone", "email": "ana@email.com", "senha": "OutraSenha123", "idade": 30 }
+
+### 3) REGISTER — 400 senha fraca e e-mail inválido
+POST {{baseUrl}}/register
+Content-Type: application/json
+
+{ "nome": "Bruno", "email": "bruno-email", "senha": "123", "idade": 20 }
+
+### 4) REGISTER — tentar virar admin pelo corpo (o campo é ignorado: perfil = COMUM)
+POST {{baseUrl}}/register
+Content-Type: application/json
+
+{ "nome": "Hacker", "email": "hacker@email.com", "senha": "SenhaForte123", "idade": 20, "perfil": "ADMIN" }
+
+### 5) LOGIN usuário comum — 200 com token
+# @name login
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{ "email": "ana@email.com", "senha": "SenhaForte123" }
+
+### 6) LOGIN — 401 senha errada
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{ "email": "ana@email.com", "senha": "senhaErrada1" }
+
+### 7) PERFIL com token — 200
+GET {{baseUrl}}/perfil
+Authorization: Bearer {{login.response.body.token}}
+
+### 8) PERFIL sem token — 401 UNAUTHORIZED
+GET {{baseUrl}}/perfil
+
+### 9) PERFIL com token adulterado — 401 TOKEN_INVALID
+GET {{baseUrl}}/perfil
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIiwicGVyZmlsIjoiQURNSU4ifQ.assinatura-falsa
+
+### 10) RBAC — usuário COMUM tentando rota de admin — 403 FORBIDDEN
+DELETE {{baseUrl}}/usuarios/1
+Authorization: Bearer {{login.response.body.token}}
+
+### 11) LOGIN admin — 200
+# @name loginAdmin
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{ "email": "{{adminEmail}}", "senha": "{{adminSenha}}" }
+
+### 12) Admin lista usuários — 200
+GET {{baseUrl}}/usuarios?page=1&limit=10
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### 13) Admin cria produto — 201
+POST {{baseUrl}}/produtos
+Content-Type: application/json
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+{ "nome": "Fone Gamer RGB", "descricao": "Som surround 7.1", "preco": 299.90, "estoque": 15, "categoriaId": 3 }
+
+### 14) Usuário comum tentando criar produto — 403
+POST {{baseUrl}}/produtos
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{ "nome": "Produto", "preco": 10, "estoque": 1, "categoriaId": 1 }
+
+### 15) Listagem de produtos continua pública — 200
+GET {{baseUrl}}/produtos?page=1&limit=5
+
+### 16) Usuário comum faz um pedido — 201
+POST {{baseUrl}}/pedidos
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{ "itens": [ { "produtoId": 15, "quantidade": 1 } ] }
+
+### 17) Admin exclui o usuário "hacker" (id 3, se o admin for o id 1) — 204
+DELETE {{baseUrl}}/usuarios/3
+Authorization: Bearer {{loginAdmin.response.body.token}}
