@@ -1,0 +1,12 @@
+ECHO 
+ECHO 
+ECHO 
+HGETALL cart:user:1
+ECHO
+DEL cart:user:1
+ECHO
+EXISTS cart:user:1
+HGETALL cart:user:1
+ECHO 
+DEL cart:session:7f3a9c
+EXISTS cart:session:7f3a9c

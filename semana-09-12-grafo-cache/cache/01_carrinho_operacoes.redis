@@ -1,0 +1,28 @@
+ECHO 
+ECHO 
+DEL cart:user:1 cart:session:7f3a9c
+ECHO 
+HSET cart:user:1 product:101 1
+HSET cart:user:1 product:102 2
+HSET cart:user:1 product:105 1
+ECHO 
+EXPIRE cart:user:1 86400
+ECHO 
+HGETALL cart:user:1
+ECHO 
+HINCRBY cart:user:1 product:101 1
+ECHO 
+HGET cart:user:1 product:101
+HLEN cart:user:1
+ECHO 
+HDEL cart:user:1 product:105
+HGETALL cart:user:1
+ECHO 
+EXPIRE cart:user:1 86400
+ECHO
+TTL cart:user:1
+ECHO
+HSET cart:session:7f3a9c product:103 1
+EXPIRE cart:session:7f3a9c 7200
+HGETALL cart:session:7f3a9c
+TTL cart:session:7f3a9c
