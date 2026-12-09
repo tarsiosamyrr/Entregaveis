@@ -1,0 +1,67 @@
+### =====================================================================
+### BÔNUS — testes apontando direto para o DEPLOY (VS Code + REST Client)
+### Troque @baseUrl pela URL pública do Render e @adminSenha pela senha do admin.
+### =====================================================================
+@baseUrl = https://loja-virtual-api.onrender.com
+@adminEmail = admin@lojavirtual.com
+@adminSenha = SENHA_DO_ADMIN
+
+### 0) Aquecimento (o plano gratuito hiberna; a 1ª chamada pode levar ~1 min)
+GET {{baseUrl}}/health
+
+### 1) Cadastro — 201
+POST {{baseUrl}}/register
+Content-Type: application/json
+
+{ "nome": "Professor Teste", "email": "professor.teste@email.com", "senha": "SenhaForte123", "idade": 40 }
+
+### 2) Login — 200 com token
+# @name login
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{ "email": "professor.teste@email.com", "senha": "SenhaForte123" }
+
+### 3) Rota protegida — 200
+GET {{baseUrl}}/perfil
+Authorization: Bearer {{login.response.body.token}}
+
+### 4) Sem token — 401
+GET {{baseUrl}}/perfil
+
+### 5) Perfil errado (comum em rota de admin) — 403
+DELETE {{baseUrl}}/usuarios/1
+Authorization: Bearer {{login.response.body.token}}
+
+### 6) Dados inválidos — 400
+POST {{baseUrl}}/register
+Content-Type: application/json
+
+{ "nome": "", "email": "invalido", "senha": "123", "idade": 0 }
+
+### 7) Recurso inexistente — 404
+GET {{baseUrl}}/produtos/999999
+
+### 8) Paginação + filtros + HATEOAS — 200
+GET {{baseUrl}}/produtos?page=1&limit=5&sort=preco&order=desc&categoria=eletronicos&ativo=true
+
+### 9) Filtro de intervalo — 200
+GET {{baseUrl}}/produtos?minPrice=100&maxPrice=500&sort=preco
+
+### 10) Login admin — 200
+# @name loginAdmin
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{ "email": "{{adminEmail}}", "senha": "{{adminSenha}}" }
+
+### 11) Admin lista usuários — 200
+GET {{baseUrl}}/usuarios?page=1&limit=10
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### 12) Pedido com estoque insuficiente — 422
+POST {{baseUrl}}/pedidos
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{ "itens": [ { "produtoId": 26, "quantidade": 999 } ] }

@@ -1,0 +1,36 @@
+flowchart TD
+    I((●)) --> R[Cliente envia POST /pedidos<br/>com Authorization: Bearer token]
+    R --> T{Token presente,<br/>válido e não expirado?}
+    T -- Não --> E401[/401 UNAUTHORIZED,<br/>TOKEN_INVALID ou TOKEN_EXPIRED/]
+    T -- Sim --> V{JSON bem formado e<br/>campos válidos? @Valid}
+    V -- Não --> E400[/400 VALIDATION_ERROR<br/>ou MALFORMED_JSON/]
+    V -- Sim --> REP{Algum produto<br/>repetido no pedido?}
+    REP -- Sim --> E400B[/400 INVALID_REQUEST/]
+    REP -- Não --> TX[BEGIN: inicia a transação @Transactional]
+    TX --> LOOP[Próximo item do pedido]
+    LOOP --> LOCK[Busca o produto com<br/>SELECT ... FOR UPDATE]
+    LOCK --> EX{Produto existe?}
+    EX -- Não --> RB1[ROLLBACK] --> E404[/404 RESOURCE_NOT_FOUND/]
+    EX -- Sim --> AT{Produto ativo?}
+    AT -- Não --> RB2[ROLLBACK] --> E422A[/422 PRODUCT_UNAVAILABLE/]
+    AT -- Sim --> ES{estoque ≥ quantidade?}
+    ES -- Não --> RB3[ROLLBACK:<br/>desfaz baixas anteriores] --> E422[/422 INSUFFICIENT_STOCK/]
+    ES -- Sim --> BX[estoque = estoque − quantidade<br/>cria ItemPedido com preço atual]
+    BX --> MAIS{Há mais itens?}
+    MAIS -- Sim --> LOOP
+    MAIS -- Não --> SAVE[Salva Pedido + itens<br/>COMMIT]
+    SAVE --> OK[/201 Created + PedidoResponse<br/>com total calculado/]
+    OK --> F((◉))
+    E401 --> F
+    E400 --> F
+    E400B --> F
+    E404 --> F
+    E422A --> F
+    E422 --> F
+
+    classDef erro fill:#fde8e8,stroke:#dc2626
+    classDef ok fill:#e7f7ec,stroke:#16a34a
+    classDef dec fill:#fff7e6,stroke:#d97706
+    class E401,E400,E400B,E404,E422A,E422 erro
+    class OK ok
+    class T,V,REP,EX,AT,ES,MAIS dec

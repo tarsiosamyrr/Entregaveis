@@ -1,0 +1,56 @@
+classDiagram
+    direction LR
+    class Usuario {
+        -Long id
+        -String nome
+        -String email
+        -String senha  «hash BCrypt»
+        -Perfil perfil
+        -Integer idade
+        -LocalDateTime criadoEm
+    }
+    class Perfil {
+        <<enumeration>>
+        COMUM
+        ADMIN
+    }
+    class Categoria {
+        -Long id
+        -String nome
+        -String slug
+    }
+    class Produto {
+        -Long id
+        -String nome
+        -String descricao
+        -BigDecimal preco
+        -Integer estoque
+        -Boolean ativo
+        -LocalDateTime criadoEm
+    }
+    class Pedido {
+        -Long id
+        -LocalDateTime dataPedido
+        -StatusPedido status
+        +adicionarItem(ItemPedido item) void
+    }
+    class StatusPedido {
+        <<enumeration>>
+        PENDENTE
+        PAGO
+        ENVIADO
+        ENTREGUE
+        CANCELADO
+    }
+    class ItemPedido {
+        -Long id
+        -Integer quantidade
+        -BigDecimal precoUnitario
+    }
+
+    Usuario "1" --> "0..*" Pedido : realiza
+    Pedido "1" *-- "1..*" ItemPedido : contém
+    ItemPedido "0..*" --> "1" Produto : refere-se a
+    Produto "0..*" --> "1" Categoria : pertence a
+    Usuario ..> Perfil
+    Pedido ..> StatusPedido

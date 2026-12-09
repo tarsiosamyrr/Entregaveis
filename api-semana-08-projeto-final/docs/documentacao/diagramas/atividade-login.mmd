@@ -1,0 +1,20 @@
+flowchart TD
+    I((●)) --> R[Cliente envia POST /login<br/>email + senha]
+    R --> V{Campos preenchidos?}
+    V -- Não --> E400[/400 VALIDATION_ERROR/]
+    V -- Sim --> B[Busca usuário pelo e-mail]
+    B --> X{Usuário existe?}
+    X -- Não --> E401[/401 INVALID_CREDENTIALS<br/>mesma mensagem nos dois casos/]
+    X -- Sim --> H{BCrypt.matches<br/>senha enviada x hash do banco?}
+    H -- Não --> E401
+    H -- Sim --> J[Gera JWT assinado HS256<br/>sub = id, perfil, exp = 60 min]
+    J --> OK[/200 OK: token + dados do usuário<br/>sem senha/]
+    OK --> F((◉))
+    E400 --> F
+    E401 --> F
+    classDef erro fill:#fde8e8,stroke:#dc2626
+    classDef ok fill:#e7f7ec,stroke:#16a34a
+    classDef dec fill:#fff7e6,stroke:#d97706
+    class E400,E401 erro
+    class OK ok
+    class V,X,H dec

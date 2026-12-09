@@ -1,0 +1,41 @@
+databases:
+  - name: loja-virtual-db
+    plan: free
+    databaseName: loja_virtual_api
+    user: loja_app
+
+services:
+  - type: web
+    name: loja-virtual-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: DB_HOST
+        fromDatabase:
+          name: loja-virtual-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: loja-virtual-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: loja-virtual-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: loja-virtual-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: loja-virtual-db
+          property: password
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRATION_MINUTES
+        value: "60"
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false

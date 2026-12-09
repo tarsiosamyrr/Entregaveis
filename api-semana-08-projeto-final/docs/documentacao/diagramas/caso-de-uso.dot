@@ -1,0 +1,46 @@
+digraph CasoDeUso {
+  graph [rankdir=LR, bgcolor="white", nodesep=0.35, ranksep=1.1, fontname="DejaVu Sans", label="Diagrama de Casos de Uso — Loja Virtual API", labelloc=t, fontsize=18];
+  node  [fontname="DejaVu Sans", fontsize=12];
+  edge  [fontname="DejaVu Sans", fontsize=10, color="#444444", arrowhead=none];
+
+  node [shape=none, image="", labelloc=b];
+  Visitante [label="🧍\nVisitante\n(sem login)", fontsize=13];
+  Comum     [label="🧍\nUsuário COMUM", fontsize=13];
+  Admin     [label="🧍\nAdministrador\n(ADMIN)", fontsize=13];
+
+  Comum -> Visitante [arrowhead=onormal, style=solid, label=" herda "];
+  Admin -> Comum     [arrowhead=onormal, style=solid, label=" herda "];
+
+  subgraph cluster_sistema {
+    label="Sistema: Loja Virtual API"; fontsize=14; style="rounded"; color="#2563eb"; penwidth=1.5;
+    node [shape=ellipse, style=filled, fillcolor="#e8f1ff", color="#2563eb"];
+    UC1  [label="Cadastrar-se\nPOST /register"];
+    UC2  [label="Fazer login\nPOST /login"];
+    UC3  [label="Consultar catálogo\n(paginação, filtros, ordenação)\nGET /produtos"];
+    UC4  [label="Ver detalhes do produto\nGET /produtos/{id}"];
+    UC5  [label="Ver meu perfil\nGET /perfil"];
+    UC6  [label="Fazer pedido\nPOST /pedidos"];
+    UC7  [label="Consultar meu pedido\nGET /pedidos/{id}"];
+    UC8  [label="Gerenciar produtos\nPOST / PUT / DELETE /produtos"];
+    UC9  [label="Listar e consultar usuários\nGET /usuarios"];
+    UC10 [label="Excluir usuário\nDELETE /usuarios/{id}"];
+    UC11 [label="Consultar pedido de\nqualquer usuário"];
+    node [fillcolor="#fff7e6", color="#d97706"];
+    INC1 [label="Validar token JWT"];
+    INC2 [label="Dar baixa no estoque\n(transação)"];
+  }
+
+  Visitante -> {UC1 UC2 UC3 UC4};
+  Comum     -> {UC5 UC6 UC7};
+  Admin     -> {UC8 UC9 UC10 UC11};
+
+  edge [style=dashed, arrowhead=vee, fontcolor="#92400e", color="#d97706"];
+  UC5  -> INC1 [label="«include»"];
+  UC6  -> INC1 [label="«include»"];
+  UC7  -> INC1 [label="«include»"];
+  UC8  -> INC1 [label="«include»"];
+  UC9  -> INC1 [label="«include»"];
+  UC10 -> INC1 [label="«include»"];
+  UC11 -> INC1 [label="«include»"];
+  UC6  -> INC2 [label="«include»"];
+}

@@ -1,0 +1,79 @@
+classDiagram
+    direction TB
+    class PedidoController {
+        <<RestController>>
+        +criar(PedidoRequest, UsuarioAutenticado) ResponseEntity~PedidoResponse~
+        +buscarPorId(Long, UsuarioAutenticado) ResponseEntity~PedidoResponse~
+    }
+    class PedidoService {
+        <<Service>>
+        +criar(Long usuarioId, PedidoRequest) PedidoResponse
+        +buscarPorId(Long id, UsuarioAutenticado) PedidoResponse
+        -toResponse(Pedido) PedidoResponse
+    }
+    class PedidoRepository {
+        <<interface · JpaRepository>>
+        +existsByUsuarioId(Long) boolean
+    }
+    class ProdutoRepository {
+        <<interface · JpaRepository + JpaSpecificationExecutor>>
+        +findByIdParaAtualizacao(Long) Optional~Produto~
+    }
+    class PedidoRequest {
+        <<record · DTO>>
+        +List~ItemPedidoRequest~ itens
+    }
+    class PedidoResponse {
+        <<record · DTO>>
+        +Long id
+        +String status
+        +List~ItemPedidoResponse~ itens
+        +BigDecimal total
+    }
+    class JwtAuthenticationFilter {
+        <<Filter>>
+        #doFilterInternal(request, response, chain) void
+    }
+    class JwtService {
+        <<Service>>
+        +gerarToken(Usuario) String
+        +validarToken(String) UsuarioAutenticado
+    }
+    class GlobalExceptionHandler {
+        <<RestControllerAdvice>>
+        +handleValidation(...) ResponseEntity~ApiError~
+        +handleApi(ApiException, ...) ResponseEntity~ApiError~
+        +handleUnexpected(Exception, ...) ResponseEntity~ApiError~
+    }
+    class ApiException {
+        <<abstract>>
+        -HttpStatus status
+        -String code
+        -List~FieldErrorDetail~ details
+    }
+    class EstoqueInsuficienteException
+    class UsuarioJaExisteException
+    class RecursoNaoEncontradoException
+    class ApiError {
+        <<record>>
+        +int status
+        +String error
+        +String message
+        +List~FieldErrorDetail~ details
+        +String timestamp
+        +String path
+    }
+
+    JwtAuthenticationFilter ..> JwtService : valida token
+    JwtAuthenticationFilter ..> PedidoController : libera a requisição
+    PedidoController --> PedidoService
+    PedidoController ..> PedidoRequest
+    PedidoController ..> PedidoResponse
+    PedidoService --> PedidoRepository
+    PedidoService --> ProdutoRepository
+    PedidoService ..> EstoqueInsuficienteException : lança
+    ApiException <|-- EstoqueInsuficienteException
+    ApiException <|-- UsuarioJaExisteException
+    ApiException <|-- RecursoNaoEncontradoException
+    GlobalExceptionHandler ..> ApiException : captura
+    GlobalExceptionHandler ..> ApiError : responde
