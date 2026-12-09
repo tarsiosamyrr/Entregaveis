@@ -1,0 +1,52 @@
+graph MER {
+  graph [layout=neato, overlap=false, splines=true, sep="+12", bgcolor="white", label="MER Conceitual — Loja Virtual (notação Peter Chen)\nAtributo sublinhado = identificador", labelloc=t, fontsize=18, fontname="Helvetica-Bold"];
+  node  [fontname="Helvetica", fontsize=12];
+  edge  [fontname="Helvetica-Bold", fontsize=13, color="#444444"];
+
+  CLIENTE   [shape=box, style="filled", fillcolor="#cfe2ff", penwidth=2, pos="0,0!"];
+  PEDIDO    [shape=box, style="filled", fillcolor="#cfe2ff", penwidth=2, pos="6,0!"];
+  PRODUTO   [shape=box, style="filled", fillcolor="#cfe2ff", penwidth=2, pos="12,0!"];
+  CATEGORIA [shape=box, style="filled", fillcolor="#cfe2ff", penwidth=2, pos="12,-6!"];
+  
+  REALIZA   [shape=diamond, style="filled", fillcolor="#fff3cd", label="realiza", pos="3,0!"];
+  CONTEM    [shape=diamond, style="filled", fillcolor="#fff3cd", label="contém", pos="9,0!"];
+  PERTENCE  [shape=diamond, style="filled", fillcolor="#fff3cd", label="pertence a", pos="12,-3!"];
+
+  CLIENTE -- REALIZA  [label="1"];
+  REALIZA -- PEDIDO   [label="N"];
+  PEDIDO  -- CONTEM   [label="N"];
+  CONTEM  -- PRODUTO  [label="N"];
+  PRODUTO -- PERTENCE [label="N"];
+  PERTENCE -- CATEGORIA [label="1"];
+
+  node [shape=ellipse, style="filled", fillcolor="#f8f9fa", fontsize=11];
+  c_id   [label=<<U>id</U>>, pos="-2.5,2!"];
+  c_nome [label="nome", pos="-1,2.6!"];
+  c_cpf  [label="cpf", pos="0.6,2.6!"];
+  c_mail [label="email", pos="2,2!"];
+  c_tel  [label="telefone", pos="-2.8,-1.6!"];
+  c_data [label="data_cadastro", pos="-0.5,-2.2!"];
+  CLIENTE -- {c_id c_nome c_cpf c_mail c_tel c_data};
+
+  p_id     [label=<<U>id</U>>, pos="4.8,2.2!"];
+  p_data   [label="data_pedido", pos="6.4,2.6!"];
+  p_status [label="status", pos="6.5,-2!"];
+  p_total  [label="valor_total\n(derivado)", style="filled,dashed", pos="4.5,-2.3!"];
+  PEDIDO -- {p_id p_data p_status p_total};
+
+  i_qtd  [label="quantidade", pos="8.3,2.2!"];
+  i_preco[label="preco_unitario", pos="9.6,-2!"];
+  CONTEM -- {i_qtd i_preco};
+
+  pr_id    [label=<<U>id</U>>, pos="11,2.4!"];
+  pr_nome  [label="nome", pos="12.6,2.6!"];
+  pr_desc  [label="descricao", pos="14.4,2!"];
+  pr_preco [label="preco", pos="14.8,0.4!"];
+  pr_est   [label="estoque", pos="14.6,-1.3!"];
+  PRODUTO -- {pr_id pr_nome pr_desc pr_preco pr_est};
+
+  ca_id   [label=<<U>id</U>>, pos="10,-7.2!"];
+  ca_nome [label="nome", pos="12,-7.8!"];
+  ca_desc [label="descricao", pos="14,-7.2!"];
+  CATEGORIA -- {ca_id ca_nome ca_desc};
+}
