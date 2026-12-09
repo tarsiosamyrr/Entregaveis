@@ -1,0 +1,82 @@
+### =====================================================================
+### Testes da Semana 5 — abra no VS Code (extensão REST Client) ou IntelliJ
+### =====================================================================
+@baseUrl = http://localhost:8080
+
+### 1) SUCESSO — cadastrar usuário (201 Created)
+POST {{baseUrl}}/usuarios
+Content-Type: application/json
+
+{ "nome": "Ana Silva", "email": "ana@email.com", "idade": 25 }
+
+### 2) 400 VALIDATION_ERROR — vários campos inválidos (o banco nem é consultado)
+POST {{baseUrl}}/usuarios
+Content-Type: application/json
+
+{ "nome": "", "email": "ana-email.com", "idade": 0 }
+
+### 3) 400 VALIDATION_ERROR — campos obrigatórios ausentes
+POST {{baseUrl}}/usuarios
+Content-Type: application/json
+
+{ }
+
+### 4) 400 VALIDATION_ERROR — tipo errado (idade como texto)
+POST {{baseUrl}}/usuarios
+Content-Type: application/json
+
+{ "nome": "Bruno", "email": "bruno@email.com", "idade": "vinte" }
+
+### 5) 400 MALFORMED_JSON — erro de sintaxe (falta vírgula e aspas)
+POST {{baseUrl}}/usuarios
+Content-Type: application/json
+
+{ "nome": "Carla" "email": carla@email.com }
+
+### 6) 409 USER_ALREADY_EXISTS — exceção customizada (rode o teste 1 antes)
+POST {{baseUrl}}/usuarios
+Content-Type: application/json
+
+{ "nome": "Ana Clone", "email": "ANA@email.com", "idade": 30 }
+
+### 7) 404 RESOURCE_NOT_FOUND — usuário inexistente
+GET {{baseUrl}}/usuarios/999999
+
+### 8) 404 ROUTE_NOT_FOUND — rota que não existe
+GET {{baseUrl}}/rota-que-nao-existe
+
+### 9) 405 METHOD_NOT_ALLOWED
+PATCH {{baseUrl}}/usuarios/1
+
+### 10) 400 VALIDATION_ERROR — produto com preço negativo
+POST {{baseUrl}}/produtos
+Content-Type: application/json
+
+{ "nome": "Produto Inválido", "preco": -10, "estoque": -1, "categoriaId": 1 }
+
+### 11) SUCESSO — pedido com estoque suficiente (201) — produto 26 = Carregador (estoque 3)
+POST {{baseUrl}}/pedidos
+Content-Type: application/json
+
+{ "usuarioId": 1, "itens": [ { "produtoId": 26, "quantidade": 1 } ] }
+
+### 12) 422 INSUFFICIENT_STOCK — exceção customizada (estoque insuficiente)
+POST {{baseUrl}}/pedidos
+Content-Type: application/json
+
+{ "usuarioId": 1, "itens": [ { "produtoId": 26, "quantidade": 50 } ] }
+
+### 13) 422 PRODUCT_UNAVAILABLE — produto inativo (7 = Câmera, ativo=false)
+POST {{baseUrl}}/pedidos
+Content-Type: application/json
+
+{ "usuarioId": 1, "itens": [ { "produtoId": 7, "quantidade": 1 } ] }
+
+### 14) 400 INVALID_REQUEST — produto repetido no pedido
+POST {{baseUrl}}/pedidos
+Content-Type: application/json
+
+{ "usuarioId": 1, "itens": [ { "produtoId": 1, "quantidade": 1 }, { "produtoId": 1, "quantidade": 2 } ] }
+
+### 15) 500 INTERNAL_ERROR — falha interna simulada (sem expor o SQL; ver o log no console)
+GET {{baseUrl}}/diagnostico/erro-interno
