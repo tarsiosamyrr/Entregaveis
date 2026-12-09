@@ -1,0 +1,22 @@
+ECHO
+DEL venda:carrinho:sess-8841 venda:sessao:sess-8841 fila:estoque fila:financeiro
+ECHO 
+HSET venda:sessao:sess-8841 cliente_id 1 nome "Ana Silva" canal web
+ECHO 
+HSET venda:carrinho:sess-8841 CEL-001 2
+HSET venda:carrinho:sess-8841 CAP-020 1
+HINCRBY venda:carrinho:sess-8841 CAP-020 1
+ECHO 
+EXPIRE venda:sessao:sess-8841 1800
+EXPIRE venda:carrinho:sess-8841 1800
+ECHO 
+HGETALL venda:sessao:sess-8841
+HGETALL venda:carrinho:sess-8841
+TTL venda:carrinho:sess-8841
+ECHO 
+LPUSH fila:estoque "{\"evento\":\"VendaFinalizada\",\"pedido_id\":5004,\"itens\":[{\"sku\":\"CEL-001\",\"qtd\":2},{\"sku\":\"CAP-020\",\"qtd\":2}]}"
+LPUSH fila:financeiro "{\"evento\":\"VendaFinalizada\",\"pedido_id\":5004,\"cliente_id\":1,\"valor\":3877.80}"
+ECHO 
+DEL venda:carrinho:sess-8841
+ECHO 
+RPOP fila:financeiro
