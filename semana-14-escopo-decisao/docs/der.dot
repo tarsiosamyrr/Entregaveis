@@ -1,0 +1,35 @@
+digraph DER {
+  graph [rankdir=LR, bgcolor="white", nodesep=0.7, ranksep=1.3, label="DER inicial — Loja Virtual (Vendas e Estoque)\nnotação pé de galinha: | = um · < = muitos · o = opcional", labelloc=t, fontsize=17, fontname="Helvetica-Bold"];
+  node  [shape=plaintext, fontname="Helvetica", fontsize=12];
+  edge  [dir=both, color="#444444", penwidth=1.4, fontname="Helvetica", fontsize=11];
+
+  Cliente [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5">
+    <TR><TD BGCOLOR="#198754"><FONT COLOR="white"><B>CLIENTE</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="pk"><U>id</U></TD></TR>
+    <TR><TD ALIGN="LEFT">nome</TD></TR><TR><TD ALIGN="LEFT">cpf</TD></TR>
+    <TR><TD ALIGN="LEFT">email</TD></TR><TR><TD ALIGN="LEFT">telefone</TD></TR></TABLE>>];
+  Pedido [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5">
+    <TR><TD BGCOLOR="#198754"><FONT COLOR="white"><B>PEDIDO</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="pk"><U>id</U></TD></TR>
+    <TR><TD ALIGN="LEFT">data_pedido</TD></TR><TR><TD ALIGN="LEFT">status</TD></TR></TABLE>>];
+  Item [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5">
+    <TR><TD BGCOLOR="#6f42c1"><FONT COLOR="white"><B>ITEM_PEDIDO</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT">quantidade</TD></TR><TR><TD ALIGN="LEFT">preco_unitario</TD></TR></TABLE>>];
+  Produto [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5">
+    <TR><TD BGCOLOR="#198754"><FONT COLOR="white"><B>PRODUTO</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="pk"><U>id</U></TD></TR>
+    <TR><TD ALIGN="LEFT">nome</TD></TR><TR><TD ALIGN="LEFT">preco</TD></TR>
+    <TR><TD ALIGN="LEFT">estoque</TD></TR></TABLE>>];
+  Categoria [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5">
+    <TR><TD BGCOLOR="#198754"><FONT COLOR="white"><B>CATEGORIA</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="pk"><U>id</U></TD></TR>
+    <TR><TD ALIGN="LEFT">nome</TD></TR></TABLE>>];
+
+  Cliente  -> Pedido  [arrowtail=tee,  arrowhead=crowodot, label="realiza\n1 : N"];
+  Pedido   -> Item    [arrowtail=tee,  arrowhead=crow, label="possui\n1 : N"];
+  Produto  -> Item    [arrowtail=tee,  arrowhead=crowodot, label="aparece em\n1 : N"];
+  Categoria -> Produto [arrowtail=tee, arrowhead=crowodot, label="agrupa\n1 : N"];
+
+  {rank=same; Cliente; Categoria}
+  {rank=same; Pedido; Produto}
+}
