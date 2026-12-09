@@ -1,0 +1,53 @@
+### =====================================================================
+### Testes da Semana 6 — paginação, ordenação, filtros e metadados
+### (VS Code + extensão REST Client, ou IntelliJ). 30 produtos de exemplo.
+### =====================================================================
+@baseUrl = http://localhost:8080
+
+### 1) Paginação básica — página 1, 10 itens (totalItems 30, totalPages 3)
+GET {{baseUrl}}/produtos?page=1&limit=10
+
+### 2) Página 2 — "prev" e "next" preenchidos
+GET {{baseUrl}}/produtos?page=2&limit=10
+
+### 3) Última página — "next" é null
+GET {{baseUrl}}/produtos?page=3&limit=10
+
+### 4) Sem parâmetros — usa os padrões (page=1, limit=10, sort=id, order=asc)
+GET {{baseUrl}}/produtos
+
+### 5) Ordenação dinâmica — mais caros primeiro
+GET {{baseUrl}}/produtos?sort=preco&order=desc&limit=5
+
+### 6) Filtros — eletrônicos ativos, do mais caro ao mais barato (6 itens)
+GET {{baseUrl}}/produtos?categoria=eletronicos&ativo=true&sort=preco&order=desc
+
+### 7) Desafio — filtro de intervalo de preço (9 itens ativos entre 100 e 500)
+GET {{baseUrl}}/produtos?minPrice=100&maxPrice=500&ativo=true&sort=preco&order=asc
+
+### 8) Busca textual por nome/descrição (Fone Bluetooth, Fone com Fio, Microfone USB)
+GET {{baseUrl}}/produtos?search=fone
+
+### 9) Tudo junto — links HATEOAS preservam os filtros
+GET {{baseUrl}}/produtos?minPrice=100&maxPrice=500&ativo=true&sort=preco&order=asc&page=1&limit=4
+
+### 10) Proteção — limit=9999999 é reduzido para 100 (meta.itemsPerPage = 100)
+GET {{baseUrl}}/produtos?limit=9999999
+
+### 11) Página além do fim — data vazio, sem erro
+GET {{baseUrl}}/produtos?page=50&limit=10
+
+### 12) 400 — page=0
+GET {{baseUrl}}/produtos?page=0
+
+### 13) 400 — campo de ordenação não permitido
+GET {{baseUrl}}/produtos?sort=senha
+
+### 14) 400 — order inválido
+GET {{baseUrl}}/produtos?order=aleatorio
+
+### 15) 400 — minPrice maior que maxPrice
+GET {{baseUrl}}/produtos?minPrice=500&maxPrice=100
+
+### 16) 400 — tipo inválido (ativo não é booleano)
+GET {{baseUrl}}/produtos?ativo=talvez
