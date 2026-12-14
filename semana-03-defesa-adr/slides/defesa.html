@@ -1,0 +1,87 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Defesa arquitetural</title>
+<style>
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: Helvetica, Arial, sans-serif; color:#1d2733; }
+.slide { width:1280px; height:720px; padding:64px 80px; position:relative; overflow:hidden; page-break-after:always; background:#fff; }
+.slide:last-child { page-break-after:auto; }
+.tag { color:#2b5797; font-size:18px; font-weight:bold; letter-spacing:1px; text-transform:uppercase; }
+h1 { font-size:64px; margin:18px 0 12px; line-height:1.1; }
+h2 { font-size:42px; margin:14px 0 18px; }
+p, li { font-size:23px; line-height:1.45; }
+ul { padding-left:28px; }
+.cover { background:#0f2f57; color:#fff; }
+.cover .tag { color:#9cc3ff; }
+.cards { display:flex; gap:24px; margin-top:26px; }
+.card { flex:1; border:2px solid #cfd9e6; border-radius:14px; padding:20px; background:#f7f9fc; }
+.card h3 { margin:0 0 10px; font-size:24px; color:#2b5797; }
+.card p { font-size:20px; margin:0; }
+.crise { border-left:8px solid #c0392b; padding:14px 22px; background:#fdf2f0; margin-top:22px; }
+.crise p { font-size:22px; margin:6px 0; }
+img { max-height:540px; }
+</style></head><body>
+
+<section class="slide cover">
+  <div class="tag">Arquitetura de Software · Semana 03</div>
+  <h1>Defesa arquitetural: três decisões, três trade-offs</h1>
+  <p style="color:#dbe8ff">Para a diretoria: custo, risco e prazo de cada escolha</p>
+  <p style="margin-top:60px;font-size:22px;color:#9cc3ff">[Nome do grupo] · [Integrantes]</p>
+</section>
+
+<section class="slide">
+  <div class="tag">1 · Prioridades</div>
+  <h2>O que pesa mais em cada sistema</h2>
+  <div class="cards">
+    <div class="card"><h3>E-commerce</h3><p>Escalabilidade elástica. Métrica: 10x de carga com p95 abaixo de 500 ms.</p></div>
+    <div class="card"><h3>App Bancário</h3><p>Consistência e segurança. Métrica: zero divergência de saldo.</p></div>
+    <div class="card"><h3>Jogo</h3><p>Latência. Métrica: abaixo de 100 ms no p95.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="tag">2 · Decisão: E-commerce (ADR-001)</div>
+  <h2>Microsserviços com eventos</h2>
+  <ul>
+    <li><b>Ganho:</b> o catálogo escala sem tocar o checkout, e cada equipe faz deploy sozinha.</li>
+    <li><b>Custo:</b> monitoramento distribuído e consistência eventual entre estoque e pedido.</li>
+    <li><b>Mitigação:</b> começar com quatro serviços, e não com dez.</li>
+  </ul>
+  <div class="foot" style="position:absolute;bottom:40px;font-size:18px;color:#6b7785">Analogia: uma praça de alimentação. Cada barraca tem sua cozinha.</div>
+</section>
+
+<section class="slide">
+  <div class="tag">Diagrama de alto nível (C4 · containers)</div>
+  <h2 style="margin-bottom:8px">E-commerce</h2>
+  <img src="../diagramas/c4-ecommerce.png" alt="C4 de containers do e-commerce">
+</section>
+
+<section class="slide">
+  <div class="tag">3 · Decisões: App Bancário e Jogo</div>
+  <div class="cards">
+    <div class="card"><h3>Monolito modular (ADR-002)</h3><p>Transferência em uma transação ACID. Custo: uma falha afeta o sistema todo.</p></div>
+    <div class="card"><h3>Cliente-servidor autoritativo (ADR-003)</h3><p>Servidor valida cada ação. Custo: CPU alta por partida ativa.</p></div>
+  </div>
+  <div class="crise"><p><b>Regra comum:</b> cada escolha foi feita para o atributo nº 1 do sistema, e o custo foi escrito no ADR.</p></div>
+</section>
+
+<section class="slide">
+  <div class="tag">4 · Simulação de crise</div>
+  <h2>E se o e-commerce crescer 10x em 1 mês?</h2>
+  <ul>
+    <li><b>Aguenta:</b> catálogo e busca, com cache e CDN absorvendo leitura.</li>
+    <li><b>Aguenta:</b> pedidos, com Kafka amortecendo a escrita e o gateway distribuindo a carga.</li>
+    <li><b>Não aguenta sozinho:</b> o gateway de pagamento externo tem limite de requisições. Sem negociar esse limite, o checkout vira o gargalo.</li>
+  </ul>
+  <div class="crise"><p><b>Ação antes da Black Friday:</b> contrato com limite maior no gateway, fila de espera no checkout e teste de carga com 10x do tráfego normal.</p></div>
+</section>
+
+<section class="slide">
+  <div class="tag">5 · Pergunta para a diretoria</div>
+  <h2>O que a empresa ganha e o que ela paga?</h2>
+  <div class="cards">
+    <div class="card"><h3>Ganha</h3><p>Escala só onde há carga, o que evita servidores ociosos fora da Black Friday.</p></div>
+    <div class="card"><h3>Paga</h3><p>Time de plataforma e monitoramento, desde o primeiro mês.</p></div>
+  </div>
+</section>
+
+</body></html>

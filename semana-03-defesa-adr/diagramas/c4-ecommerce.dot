@@ -1,0 +1,38 @@
+digraph C4 {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=13, nodesep=0.45, ranksep=0.65, pad=0.4, labelloc=t,
+         label="C4 – Nível 2 (Containers): E-commerce\nEstilo: Microsserviços com eventos", bgcolor="white"];
+  node [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", color="#0b4f8a", fontcolor="white", fillcolor="#1168bd", margin="0.2,0.12"];
+  edge [fontname="Helvetica", fontsize=9, color="#555555", arrowsize=0.7];
+
+  Cliente [shape=box, fillcolor="#08427b", color="#052e56", label="Cliente\n[Pessoa]\nNavega, compra e acompanha pedidos"];
+  CDN [label="CDN\n[Sistema externo]\nImagens e páginas estáticas", fillcolor="#999999", color="#6b6b6b"];
+  Gate [label="API Gateway\n[Container: Kong]\nRoteia, autentica e limita requisições"];
+
+  subgraph cluster_sys {
+    label="Loja Online (sistema)"; fontname="Helvetica-Bold"; fontsize=12; style="rounded,dashed"; color="#2b5797";
+    Catalogo   [label="Serviço de Catálogo\n[Node.js]\nBusca e vitrine (leitura intensiva)"];
+    Pedidos    [label="Serviço de Pedidos\n[Java / Spring]\nCriação e estado do pedido"];
+    Pagto      [label="Serviço de Pagamentos\n[Java / Spring]\nAutorização e reembolso"];
+    Estoque    [label="Serviço de Estoque\n[Go]\nReserva e baixa de itens"];
+    Broker     [label="Broker de Eventos\n[Kafka]\nPedidoConfirmado, EstoqueReservado", shape=cylinder, fillcolor="#e67e22", color="#a04000"];
+    Cache      [label="Cache\n[Redis]\nCatálogo quente", shape=cylinder];
+    DBCat      [label="Banco do Catálogo\n[MongoDB]", shape=cylinder];
+    DBPed      [label="Banco de Pedidos\n[PostgreSQL]", shape=cylinder];
+  }
+
+  Gateway_Pag [label="Gateway de Pagamento\n[Sistema externo]", fillcolor="#999999", color="#6b6b6b"];
+
+  Cliente -> CDN  [label="HTTPS"];
+  Cliente -> Gate [label="HTTPS/REST"];
+  Gate -> Catalogo [label="REST"];
+  Gate -> Pedidos  [label="REST"];
+  Catalogo -> Cache  [label="leitura"];
+  Catalogo -> DBCat  [label="leitura/escrita"];
+  Pedidos -> Pagto   [label="REST síncrono"];
+  Pagto -> Gateway_Pag [label="HTTPS"];
+  Pedidos -> DBPed   [label="SQL"];
+  Pedidos -> Broker  [label="publica PedidoCriado"];
+  Estoque -> Broker  [label="consome PedidoCriado"];
+  Estoque -> Broker  [label="publica EstoqueReservado", style=dashed];
+  Pedidos -> Broker  [label="consome EstoqueReservado", style=dashed];
+}

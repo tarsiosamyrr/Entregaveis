@@ -1,0 +1,29 @@
+digraph C4 {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=13, nodesep=0.5, ranksep=0.7, pad=0.4, labelloc=t,
+         label="C4 – Nível 2 (Containers): Jogo Multiplayer\nEstilo: Cliente-Servidor com servidor de partida autoritativo", bgcolor="white"];
+  node [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", color="#0b4f8a", fontcolor="white", fillcolor="#1168bd", margin="0.2,0.12"];
+  edge [fontname="Helvetica", fontsize=9, color="#555555", arrowsize=0.7];
+
+  Jogador [shape=box, fillcolor="#08427b", color="#052e56", label="Jogador\n[Pessoa]\nJoga partidas em tempo real"];
+
+  subgraph cluster_sys {
+    label="Jogo Multiplayer (sistema)"; fontname="Helvetica-Bold"; fontsize=12; style="rounded,dashed"; color="#2b5797";
+    Cliente     [label="Cliente do jogo\n[Container: Unity]\nRenderiza o jogo e envia comandos de entrada"];
+    Conta       [label="API de Conta e Matchmaking\n[Container: Java / Spring Boot REST]\nLogin, perfil e fila de partidas"];
+    Partida     [label="Servidor de Partida\n[Container: Go, WebSocket]\nAutoritativo: valida ações e replica o estado a 20 Hz", fillcolor="#0a3d6b"];
+    Perfis      [label="Banco de Perfis\n[Container: PostgreSQL]\nContas, progresso e histórico", shape=cylinder, fillcolor="#1168bd"];
+    Estado      [label="Cache de Estado\n[Container: Redis]\nSessões e presença de jogadores", shape=cylinder];
+  }
+
+  Auth [label="Provedor de Identidade\n[Sistema externo]\nLogin social (OAuth 2.0)", fillcolor="#999999", color="#6b6b6b"];
+
+  Jogador -> Cliente [label="Joga usando"];
+  Cliente -> Conta   [label="HTTPS/REST: login e fila"];
+  Cliente -> Partida [label="WebSocket: entradas e estado da partida (baixa latência)", color="#c0392b", fontcolor="#c0392b", penwidth=1.6];
+  Conta   -> Perfis  [label="SQL"];
+  Conta   -> Auth    [label="OAuth 2.0"];
+  Conta   -> Estado  [label="Cria sessão"];
+  Partida -> Estado  [label="Lê presença"];
+  Partida -> Perfis  [label="Grava resultado ao fim da partida (assíncrono)", style=dashed];
+  Conta   -> Partida [label="Entrega token de partida e endereço", style=dashed];
+}
