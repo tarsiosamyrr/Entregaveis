@@ -1,0 +1,91 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Estilos arquiteturais – Estudo de caso</title>
+<style>
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: Helvetica, Arial, sans-serif; color:#1d2733; }
+.slide { width:1280px; height:720px; padding:64px 80px; position:relative; overflow:hidden; page-break-after:always; background:#fff; }
+.slide:last-child { page-break-after:auto; }
+.tag { color:#2b5797; font-size:18px; font-weight:bold; letter-spacing:1px; text-transform:uppercase; }
+h1 { font-size:58px; margin:18px 0 12px; line-height:1.1; }
+h2 { font-size:42px; margin:14px 0 18px; }
+p, li { font-size:24px; line-height:1.45; }
+ul { padding-left:28px; }
+.cover { background:#0f2f57; color:#fff; }
+.cover .tag { color:#9cc3ff; }
+.cards { display:flex; gap:24px; margin-top:28px; }
+.card { flex:1; border:2px solid #cfd9e6; border-radius:14px; padding:22px; background:#f7f9fc; }
+.card h3 { margin:0 0 10px; font-size:26px; color:#2b5797; }
+.card p { font-size:21px; margin:0; }
+.foot { position:absolute; bottom:28px; left:80px; right:80px; font-size:16px; color:#6b7785; }
+img { max-height:520px; }
+</style></head><body>
+
+<section class="slide cover">
+  <div class="tag">Arquitetura de Software · Semana 02</div>
+  <h1 style="font-size:64px">Três sistemas, três estilos</h1>
+  <p style="color:#dbe8ff">E-commerce, App Bancário e Jogo Multiplayer</p>
+  <p style="margin-top:60px;font-size:22px;color:#9cc3ff">[Nome do grupo] · [Integrantes]</p>
+</section>
+
+<section class="slide">
+  <div class="tag">Premissa</div>
+  <h2>Não existe arquitetura perfeita</h2>
+  <p>Cada sistema tem um atributo de qualidade que pesa mais. A escolha começa pelo atributo, não pela tecnologia da moda.</p>
+  <div class="cards">
+    <div class="card"><h3>E-commerce</h3><p>Escala elástica na Black Friday e tolerância a falhas.</p></div>
+    <div class="card"><h3>App Bancário</h3><p>Consistência forte, segurança e auditoria.</p></div>
+    <div class="card"><h3>Jogo Multiplayer</h3><p>Latência abaixo de 100 ms e sincronização de estado.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="tag">Decisão 1 · E-commerce</div>
+  <h2>Microsserviços com eventos</h2>
+  <ul>
+    <li>Catálogo escala para leitura; pedidos escala para escrita.</li>
+    <li>Equipes fazem deploy independente.</li>
+    <li><b>Custo assumido:</b> monitoramento distribuído e disciplina de contratos entre serviços.</li>
+  </ul>
+  <div class="foot">Analogia: uma praça de alimentação. Cada praça tem sua cozinha, e o cliente circula entre elas.</div>
+</section>
+
+<section class="slide">
+  <div class="tag">Decisão 2 · App Bancário</div>
+  <h2>Monolito modular</h2>
+  <ul>
+    <li>Transferência é uma transação ACID única: debita, credita e audita, ou não faz nada.</li>
+    <li>Módulos com fronteiras claras permitem extrair serviços no futuro.</li>
+    <li><b>Custo assumido:</b> uma falha afeta o sistema inteiro e o escalonamento é por instância.</li>
+  </ul>
+  <div class="foot">Analogia: um food truck. Uma cozinha só, bem organizada, com cada praça de trabalho bem definida.</div>
+</section>
+
+<section class="slide">
+  <div class="tag">Decisão 3 · Jogo Multiplayer</div>
+  <h2>Cliente-servidor autoritativo</h2>
+  <ul>
+    <li>O servidor de partida valida cada ação e impede trapaças.</li>
+    <li>WebSocket evita uma requisição HTTP por ação.</li>
+    <li>Microsserviços em cadeia somariam latência a cada ação do jogador.</li>
+    <li><b>Custo assumido:</b> alto custo fixo de CPU por partida e reconexão complexa.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="tag">Bônus · Visão de alto nível</div>
+  <h2>Containers do jogo multiplayer</h2>
+  <img src="../diagramas/c4-jogo-multiplayer.png" alt="C4 de containers">
+</section>
+
+<section class="slide">
+  <div class="tag">Reflexão</div>
+  <h2>Por que não há bala de prata?</h2>
+  <p>Cada estilo troca um problema por outro. A escolha certa depende de orçamento, equipe e momento do negócio.</p>
+  <div class="cards">
+    <div class="card"><h3>Orçamento</h3><p>Microsserviços exigem infraestrutura e time de plataforma.</p></div>
+    <div class="card"><h3>Equipe</h3><p>Quatro devs não sustentam dez serviços.</p></div>
+    <div class="card"><h3>Tempo de mercado</h3><p>Monolito modular entrega mais rápido no começo.</p></div>
+  </div>
+</section>
+
+</body></html>
