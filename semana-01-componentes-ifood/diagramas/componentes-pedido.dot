@@ -1,0 +1,67 @@
+digraph G {
+  graph [rankdir=LR, fontname="Helvetica", fontsize=13, nodesep=0.30, ranksep=0.9, compound=true, newrank=true,
+         label="Diagrama de Componentes UML: fluxo de pedido de comida (escopo: pedido)\nSetas de dependência apontam do consumidor para o provedor", labelloc=t, pad=0.4];
+  node  [shape=component, style=filled, fillcolor="#eef4ff", color="#2b5797", fontname="Helvetica", fontsize=11, margin="0.18,0.08"];
+  edge  [fontname="Helvetica", fontsize=9, color="#3a3a3a", arrowhead=open, arrowsize=0.8];
+
+  subgraph cluster_cli { label="Dispositivos dos usuários"; style="rounded,dashed"; color="#888888"; fontname="Helvetica";
+    AppCliente     [label="App Cliente"];
+    AppRestaurante [label="App Restaurante"];
+    AppEntregador  [label="App Entregador"];
+  }
+
+  subgraph cluster_borda { label="Borda"; style="rounded,dashed"; color="#888888";
+    LB [label="Load Balancer", fillcolor="#fff4e0", color="#b36b00"];
+    GW [label="API Gateway\n(roteamento, JWT, rate limit)"];
+  }
+
+  subgraph cluster_dom { label="Serviços de domínio"; style="rounded,dashed"; color="#888888";
+    Ident      [label="Serviço de Identidade"];
+    Catalogo   [label="Serviço de Catálogo\n(restaurantes e cardápio)"];
+    Pedidos    [label="Serviço de Pedidos"];
+    Pagamentos [label="Serviço de Pagamentos"];
+    Entregas   [label="Serviço de Entregas"];
+    Notif      [label="Serviço de Notificações"];
+  }
+
+  subgraph cluster_dados { label="Dados e mensageria"; style="rounded,dashed"; color="#888888";
+    Broker [label="Broker de Eventos\n(Kafka)", fillcolor="#fff4e0", color="#b36b00"];
+    Cache  [label="Cache Redis\n(cardápio quente)", fillcolor="#fff4e0", color="#b36b00"];
+    DB     [label="Banco de Pedidos\n(PostgreSQL primário)\nSPOF: sem réplica hoje", fillcolor="#ffe6e6", color="#c00000", fontcolor="#7a0000"];
+    DBR    [label="Réplica standby\n(solução proposta)", fillcolor="#e8f7ec", color="#2e7d32"];
+  }
+
+  subgraph cluster_ext { label="Sistemas externos"; style="rounded,dashed"; color="#888888";
+    GWPag [label="Gateway de Pagamento\n(cartão, externo)", fillcolor="#f2f2f2", color="#666666"];
+    Push  [label="Serviço de Push\n(APNs / FCM)", fillcolor="#f2f2f2", color="#666666"];
+  }
+
+  /* Clientes -> borda */
+  AppCliente     -> LB [label=" HTTPS/REST"];
+  AppRestaurante -> LB [label=" HTTPS/REST"];
+  AppEntregador  -> LB [label=" HTTPS/REST"];
+  LB -> GW [label=" HTTP interno"];
+
+  /* Gateway -> serviços */
+  GW -> Ident    [label=" valida token"];
+  GW -> Catalogo [label=" REST"];
+  GW -> Pedidos  [label=" REST: criar pedido"];
+  GW -> Entregas [label=" REST: status da entrega"];
+
+  /* Pedidos e pagamento */
+  Pedidos    -> Catalogo   [label=" REST: confere preço e estoque"];
+  Pedidos    -> Pagamentos [label=" REST síncrono: autorizar"];
+  Pagamentos -> GWPag      [label=" HTTPS: cobrança"];
+  Pedidos    -> DB         [label=" SQL"];
+  DB         -> DBR        [style=dashed, label=" replicação", color="#2e7d32", fontcolor="#2e7d32"];
+
+  /* Catálogo e cache */
+  Catalogo -> Cache [label=" leitura"];
+  Catalogo -> DB    [style=invis];
+
+  /* Eventos assíncronos */
+  Pedidos    -> Broker [label=" publica PedidoConfirmado"];
+  Entregas   -> Broker [label=" consome PedidoConfirmado"];
+  Notif      -> Broker [label=" consome eventos"];
+  Notif      -> Push   [label=" envia push"];
+}
