@@ -1,0 +1,49 @@
+digraph G {
+  graph [rankdir=LR, fontname="Helvetica", fontsize=13, nodesep=0.28, ranksep=0.8, compound=true, newrank=true,
+         label="Diagrama de Componentes UML: Plataforma de streaming (VOD)\nSetas de dependência apontam do consumidor para o provedor", labelloc=t, pad=0.4];
+  node  [shape=component, style=filled, fillcolor="#eef4ff", color="#2b5797", fontname="Helvetica", fontsize=11, margin="0.16,0.07"];
+  edge  [fontname="Helvetica", fontsize=9, color="#3a3a3a", arrowhead=open, arrowsize=0.8];
+
+  subgraph cluster_cli { label="Clientes"; style="rounded,dashed"; color="#888888";
+    Web [label="App Web"]; TV [label="App Smart TV"]; }
+
+  subgraph cluster_borda { label="Borda"; style="rounded,dashed"; color="#888888";
+    CDN [label="CDN (vídeo e estáticos)", fillcolor="#fff4e0", color="#b36b00"];
+    GW  [label="API Gateway\n(autenticação, limite de taxa)"];
+  }
+
+  subgraph cluster_dom { label="Serviços de domínio"; style="rounded,dashed"; color="#888888";
+    Cat  [label="Serviço de Catálogo\n(busca e metadados)"];
+    Rec  [label="Serviço de Recomendação"];
+    Rep  [label="Serviço de Reprodução\n(URLs assinadas e DRM)"];
+    Ass  [label="Serviço de Assinaturas"];
+    Pag  [label="Serviço de Pagamentos"];
+    Trans [label="Serviço de Transcodificação\n(assíncrono)"];
+  }
+
+  subgraph cluster_dados { label="Dados e mensageria"; style="rounded,dashed"; color="#888888";
+    Broker [label="Fila de eventos\n(conteúdo publicado)", fillcolor="#fff4e0", color="#b36b00"];
+    Cache  [label="Cache\n(catálogo quente)", fillcolor="#fff4e0", color="#b36b00"];
+    DB     [label="Banco relacional\n(assinaturas e catálogo)\nSPOF mitigado: réplica", fillcolor="#e8f7ec", color="#2e7d32"];
+    Obj    [label="Armazenamento de vídeos\n(objetos)", fillcolor="#fff4e0", color="#b36b00"];
+  }
+
+  subgraph cluster_ext { label="Sistemas externos"; style="rounded,dashed"; color="#888888";
+    GWP [label="Gateway de Pagamento", fillcolor="#f2f2f2", color="#666666"];
+  }
+
+  Web -> CDN [label=" HTTPS"]; TV -> CDN [label=" HTTPS"];
+  Web -> GW  [label=" REST"];  TV -> GW  [label=" REST"];
+  GW -> Cat [label=" REST"]; GW -> Rec [label=" REST"]; GW -> Rep [label=" REST"]; GW -> Ass [label=" REST"];
+  Cat -> Cache [label=" leitura"]; Cat -> DB [label=" SQL"];
+  Rec -> Cat   [label=" REST"];
+  Rep -> Ass   [label=" REST: valida assinatura"];
+  Ass -> DB    [label=" SQL"];
+  Ass -> Pag   [label=" REST"];
+  Pag -> GWP   [label=" HTTPS"];
+  Trans -> Broker [label=" consome conteúdo novo"];
+  Trans -> Obj    [label=" grava vídeos"];
+  Cat -> Broker   [label=" consome conteúdo publicado"];
+  Rep -> Obj      [label=" lê vídeos"];
+  CDN -> Obj      [label=" origem", style=dashed];
+}

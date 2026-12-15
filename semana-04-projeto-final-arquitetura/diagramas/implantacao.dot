@@ -1,0 +1,51 @@
+digraph D {
+  graph [fontname="Helvetica", fontsize=13, pad=0.4, nodesep=0.35, ranksep=0.7, labelloc=t, compound=true, newrank=true,
+         label="Diagrama de Implantação UML: Plataforma de streaming na nuvem (AWS, região sa-east-1)\nCada componente do diagrama de componentes está mapeado para um nó ou artefato", rankdir=TB];
+  node [fontname="Helvetica", fontsize=11, style=filled, fillcolor="#eef4ff", color="#2b5797", margin="0.14,0.07"];
+  edge [fontname="Helvetica", fontsize=9, color="#3a3a3a", arrowsize=0.7];
+
+  Disp [shape=box3d, label="Dispositivos\nnavegador, Smart TV", fillcolor="#f2f2f2", color="#666666"];
+
+  subgraph cluster_edge { label="Borda (serviço gerenciado)"; style="rounded,dashed"; color="#888888";
+    CDN [shape=box3d, label="«nó» CDN (CloudFront)\n«artefato» vídeos em cache"];
+    ALB [shape=box3d, label="«nó» Load Balancer (ALB)\nTLS terminado aqui"];
+  }
+
+  subgraph cluster_k8s { label="«nó» Cluster de contêineres (EKS, 3 zonas de disponibilidade)"; style="rounded,dashed"; color="#888888";
+    subgraph cluster_pods { label="Pods (Docker)"; style="rounded"; color="#bbbbbb";
+      Gw   [label="«artefato» API Gateway (2–10 réplicas)"];
+      Cat  [label="«artefato» Catálogo e Recomendação"];
+      Rep  [label="«artefato» Reprodução e DRM"];
+      Ass  [label="«artefato» Assinaturas e Pagamentos"];
+      Tr   [label="«artefato» Transcodificação (workers)"];
+    }
+  }
+
+  subgraph cluster_data { label="Dados (serviços gerenciados)"; style="rounded,dashed"; color="#888888";
+    RDS  [shape=box3d, label="«nó» PostgreSQL (RDS)\nprimário + standby em outra zona"];
+    Redis[shape=box3d, label="«nó» Cache (ElastiCache Redis)"];
+    MSK  [shape=box3d, label="«nó» Fila de eventos (MSK)"];
+    S3   [shape=box3d, label="«nó» Armazenamento de objetos (S3)\nvídeos originais e transcodificados"];
+  }
+
+  subgraph cluster_ops { label="Operação"; style="rounded,dashed"; color="#888888";
+    Mon [shape=box3d, label="«nó» Monitoramento (CloudWatch)\nalertas e métricas de p95"];
+  }
+
+  Ext [shape=box3d, label="«nó externo» Gateway de Pagamento", fillcolor="#f2f2f2", color="#666666"];
+
+  Disp -> CDN [label=" HTTPS"];
+  Disp -> ALB [label=" HTTPS/REST"];
+  CDN  -> S3  [label=" origem", style=dashed];
+  ALB  -> Gw  [label=" HTTP interno"];
+  Gw   -> Cat; Gw -> Rep; Gw -> Ass;
+  Cat  -> Redis [label=" TCP"];
+  Cat  -> RDS   [label=" SQL"];
+  Ass  -> RDS   [label=" SQL"];
+  Ass  -> Ext   [label=" HTTPS"];
+  Rep  -> S3    [label=" leitura"];
+  Tr   -> MSK   [label=" consome"];
+  Tr   -> S3    [label=" grava"];
+  Cat  -> MSK   [label=" consome"];
+  Mon  -> Gw    [label=" coleta", style=dotted, arrowhead=none];
+}
